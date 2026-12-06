@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thank You ♥</title>
+
+<!-- Font elegan (butuh internet; jika offline otomatis memakai font cadangan) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&display=swap" rel="stylesheet">
+
+<style>
+/* =========================================================
+   VARIABEL WARNA & FONT  (ubah di sini untuk ganti nuansa)
+   ========================================================= */
+:root{
+  --cream:#fff7ef;
+  --blush:#ffe3ea;
+  --pink:#ff9ebb;
+  --rose:#e8557a;
+  --red:#d81e45;
+  --ink:#7a2e47;
+  --font-body:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --font-script:'Great Vibes','Brush Script MT',cursive;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#ffeef2;color:var(--ink);font-family:var(--font-body);touch-action:manipulation}
+
+/* =========================================================
+   LAPISAN BACKGROUND (gradient lembut, berganti tiap tahap)
+   ========================================================= */
+.bg{position:fixed;inset:0;z-index:0}
+.bg1{
+  background:
+    radial-gradient(ellipse at 18% 12%,#fff8f0 0%,transparent 55%),
+    radial-gradient(ellipse at 88% 92%,#ffd0de 0%,transparent 60%),
+    linear-gradient(160deg,#fff4ea,#ffe2ea 60%,#ffc9d8);
+}
+.bg2,.bg3{opacity:0;transition:opacity 3s ease}
+.bg2{ /* senja rose untuk bagian bintang */
+  background:
+    radial-gradient(ellipse at 50% 0%,#f5a3bc 0%,transparent 60%),
+    linear-gradient(180deg,#c9587d,#8a2f56 60%,#4d1938);
+}
+.bg3{ /* malam romantis untuk animasi hati */
+  background:
+    radial-gradient(ellipse at 50% 40%,#3d1027 0%,transparent 65%),
+    linear-gradient(180deg,#13060e,#26101d);
+}
+body[data-stage="3"] .bg2,
+body[data-stage="4"] .bg2{opacity:1}
+body[data-stage="4"] .bg3{opacity:1}
+
+#bgCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+
+/* =========================================================
+   SCENE & TRANSISI HALAMAN
+   ========================================================= */
+.scene{
+  position:fixed;inset:0;z-index:2;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:24px;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transform:translateY(16px) scale(.985);
+  transition:opacity 1.1s ease,transform 1.1s ease,visibility 0s linear 1.1s;
+}
+.scene.active{
+  opacity:1;visibility:visible;pointer-events:auto;transform:none;
+  transition:opacity 1.6s ease .7s,transform 1.6s ease .7s,visibility 0s;
+}
+.scene.night{color:var(--cream)}
+
+/* ---------- animasi teks per kata ---------- */
+.reveal-words span{display:inline-block;opacity:0;transform:translateY(12px)}
+.reveal-words.play span{animation:wordIn 1.4s ease forwards}
+@keyframes wordIn{to{opacity:1;transform:none}}
+
+/* ---------- fade umum ---------- */
+.fade{opacity:0;transform:translateY(14px);filter:blur(4px);
+  transition:opacity 1.9s ease,transform 1.9s ease,filter 1.9s ease}
+.fade.show{opacity:1;transform:none;filter:none}
+
+/* ---------- tombol ---------- */
+.btn{
+  margin-top:38px;padding:15px 34px;border:none;border-radius:999px;cursor:pointer;
+  font-family:var(--font-body);font-weight:600;font-size:1.05rem;letter-spacing:.14em;text-transform:uppercase;
+  color:#fff;background:linear-gradient(135deg,#ff8fb1,#e8557a 55%,#d81e45);
+  box-shadow:0 8px 28px rgba(216,30,69,.35);
+  opacity:0;transform:translateY(12px);pointer-events:none;
+  transition:opacity 1.3s ease,transform .5s ease,filter .3s ease;
+}
+.btn.show{opacity:1;transform:none;pointer-events:auto;animation:glowPulse 2.6s ease-in-out infinite}
+.btn.show:hover{transform:translateY(-2px) scale(1.04);filter:brightness(1.06)}
+.btn.show:active{transform:scale(.97)}
+.btn:disabled{cursor:default}
+.btn.ghost{
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,225,232,.7);color:var(--cream);
+  box-shadow:0 0 24px rgba(255,150,185,.35);backdrop-filter:blur(4px);
+}
+@keyframes glowPulse{
+  0%,100%{box-shadow:0 8px 26px rgba(216,30,69,.32),0 0 0 0 rgba(255,120,160,.45)}
+  50%{box-shadow:0 10px 36px rgba(216,30,69,.5),0 0 0 14px rgba(255,120,160,0)}
+}
+
+/* =========================================================
+   SCENE 1 — OPENING
+   ========================================================= */
+.opening-heart{
+  font-size:2.5rem;color:var(--rose);margin-bottom:24px;
+  text-shadow:0 0 26px rgba(255,90,130,.65);
+  animation:fadeIn 1.6s ease .3s both,beatSoft 2.4s ease-in-out 1.9s infinite;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes beatSoft{0%,100%{transform:scale(1)}14%{transform:scale(1.2)}28%{transform:scale(1)}42%{transform:scale(1.12)}70%{transform:scale(1)}}
+.opening{
+  font-weight:500;font-style:italic;line-height:1.35;max-width:16em;
+  font-size:clamp(1.9rem,7vw,3.1rem);text-shadow:0 2px 24px rgba(255,255,255,.8);
+}
+
+/* =========================================================
+   SCENE 2 — PESAN UTAMA (surat pribadi)
+   ========================================================= */
+#s2{justify-content:flex-start;overflow-y:auto;padding:max(28px,5vh) 18px 70px;-webkit-overflow-scrolling:touch}
+.letter{
+  width:min(640px,100%);margin:auto;text-align:center;
+  padding:clamp(28px,5vw,52px) clamp(20px,5vw,46px);border-radius:28px;
+  background:rgba(255,255,255,.56);border:1px solid rgba(255,255,255,.85);
+  box-shadow:0 20px 60px rgba(216,30,69,.13);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+.title{
+  font-family:var(--font-script);font-weight:400;color:var(--rose);line-height:1.15;
+  font-size:clamp(2.5rem,10vw,3.8rem);text-shadow:0 0 28px rgba(255,120,160,.4);
+}
+.divider{display:flex;align-items:center;justify-content:center;gap:14px;margin:18px 0 28px;color:var(--rose)}
+.divider::before,.divider::after{content:"";height:1px;width:70px;background:linear-gradient(90deg,transparent,var(--pink))}
+.divider::after{transform:scaleX(-1)}
+.para{font-size:clamp(1.18rem,3.9vw,1.42rem);line-height:1.75;margin-bottom:1.1em;font-weight:500}
+#btnMore{margin-top:26px}
+
+/* =========================================================
+   SCENE 3 — "YOU ARE ONE OF THE REASONS I SMILE"
+   ========================================================= */
+.smile{
+  font-family:var(--font-script);font-weight:400;line-height:1.2;max-width:11em;
+  font-size:clamp(2.7rem,11vw,5rem);
+  text-shadow:0 0 30px rgba(255,170,200,.85),0 0 60px rgba(255,120,160,.5);
+}
+.tiny{margin-top:28px;font-style:italic;font-size:1rem;letter-spacing:.1em;color:rgba(255,235,240,.75)}
+
+/* =========================================================
+   SCENE 4 — FINAL (hati dari karakter ♥)
+   ========================================================= */
+#s4{padding:0}
+#heartCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.closing{position:absolute;left:0;right:0;bottom:max(5vh,28px);padding:0 24px;pointer-events:none}
+.closing-main{
+  font-family:var(--font-script);line-height:1.25;color:var(--cream);
+  font-size:clamp(1.9rem,6.4vw,2.9rem);text-shadow:0 0 22px rgba(255,100,140,.65)
+}
+.closing-small{
+  margin-top:14px;font-style:italic;letter-spacing:.16em;color:#ffb8cb;
+  font-size:clamp(.95rem,3vw,1.2rem);text-shadow:0 0 14px rgba(255,100,140,.5)
+}
+.replay{
+  position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:42px;height:42px;border-radius:50%;
+  border:1px solid rgba(255,200,215,.4);background:rgba(255,255,255,.06);color:#ffc2d4;font-size:1.2rem;cursor:pointer;
+  opacity:0;pointer-events:none;transition:opacity 1.5s ease
+}
+.replay.show{opacity:.75;pointer-events:auto}
+.replay:hover{opacity:1}
+</style>
+</head>
+
+<body data-stage="1">
+
+<!-- Lapisan background -->
+<div class="bg bg1"></div>
+<div class="bg bg2"></div>
+<div class="bg bg3"></div>
+<canvas id="bgCanvas"></canvas>
+
+<!-- 1. OPENING ----------------------------------------------------------->
+<section class="scene active" id="s1">
+  <div class="opening-heart">♥</div>
+  <!-- Ubah kalimat pembuka di sini -->
+  <h1 class="opening reveal-words" id="openText">Hey, there's something I want to tell you...</h1>
+  <button class="btn" id="btnOpen">Open My Message</button>
+</section>
+
+<!-- 2. PESAN UTAMA ------------------------------------------------------->
+<section class="scene" id="s2">
+  <div class="letter">
+    <h2 class="title fade" id="title">Thank You For Being Here</h2>
+    <div class="divider fade" id="divider"><span>♥</span></div>
+    <div id="paras"><!-- paragraf dibuat otomatis dari CONFIG.paragraphs --></div>
+    <button class="btn" id="btnMore">There's One More Thing...</button>
+  </div>
+</section>
+
+<!-- 3. INTERACTIVE ------------------------------------------------------->
+<section class="scene night" id="s3">
+  <h2 class="smile reveal-words" id="smileText">You are one of the reasons I smile.</h2>
+  <p class="tiny fade" id="tinyHint">tap the sky ✦</p>
+  <button class="btn ghost" id="btnContinue">Continue ♥</button>
+</section>
+
+<!-- 4. FINAL ------------------------------------------------------------->
+<section class="scene night" id="s4">
+  <canvas id="heartCanvas"></canvas>
+  <div class="closing">
+    <p class="closing-main fade" id="closeMain">Thank you for being my favorite part of this journey.</p>
+    <p class="closing-small fade" id="closeSmall">With all my appreciation, always.</p>
+  </div>
+  <button class="replay" id="btnReplay" aria-label="Replay">↻</button>
+</section>
+
+<script>
+(function () {
+'use strict';
+
+/* =========================================================
+   CONFIG — bagian yang paling mudah diedit
+   ========================================================= */
+const CONFIG = {
+  // Isi surat (satu item = satu paragraf). Silakan ganti sesuai hatimu.
+  paragraphs: [
+    "Terima kasih sudah hadir dalam hidupku.",
+    "Terima kasih untuk setiap waktu yang kamu luangkan, setiap perhatian kecil, setiap cerita, dan setiap hal sederhana yang mungkin terlihat biasa, tetapi memiliki arti tersendiri bagiku.",
+    "Terima kasih juga untuk dukunganmu — untuk telinga yang mau mendengarkan di hari-hari yang berat, dan untuk senyum yang membuat semuanya terasa lebih ringan.",
+    "Aku mungkin tidak selalu bisa mengungkapkan semuanya dengan kata-kata, tetapi aku ingin kamu tahu bahwa kehadiranmu adalah sesuatu yang sangat aku syukuri.",
+    "Terima kasih karena sudah menjadi bagian dari perjalanan ini. Semoga kita bisa terus menciptakan banyak cerita dan kenangan indah bersama."
+  ],
+
+  // Jeda antar paragraf (ms): dasar + (jumlah huruf × per-huruf)
+  paragraphGapBase: 1700,
+  paragraphGapPerChar: 18,
+
+  // Animasi hati
+  heartBuildMs: 6500,      // total durasi hati-hati "dijatuhkan" dari atas ke bawah
+  flightMin: 2400,         // durasi terbang satu hati (minimum, ms)
+  flightVar: 900,          // tambahan acak durasi terbang (ms)
+  maxHeartsMobile: 230,    // batas jumlah hati di layar kecil (agar tidak lag)
+  maxHeartsDesktop: 320,   // batas jumlah hati di desktop
+  orbitHearts: 18,         // jumlah hati kecil yang terbang di sekitar hati besar
+
+  // Warna hati: dari pink muda (atas) ke merah (bawah)
+  heartColors: ['#ffc4d6', '#ff9fbc', '#ff6f98', '#f23f64', '#d91f46']
+};
+
+/* =========================================================
+   UTILITAS
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const DPR = Math.min(window.devicePixelRatio || 1, 2); // dibatasi 2 agar ringan di HP
+
+/* =========================================================
+   KONTROL SCENE
+   ========================================================= */
+let stage = 1;
+
+function goTo(n) {
+  stage = n;
+  document.body.dataset.stage = n;
+  document.querySelectorAll('.scene').forEach(s => s.classList.toggle('active', s.id === 's' + n));
+  if (n === 2) playMessage();
+  if (n === 3) playSmile();
+  if (n === 4) playFinale();
+}
+
+// Memecah teks jadi <span> per kata agar bisa muncul bertahap
+function splitWords(el) {
+  const words = el.textContent.trim().split(/\s+/);
+  el.textContent = '';
+  words.forEach((w, i) => {
+    const s = document.createElement('span');
+    s.textContent = w;
+    el.appendChild(s);
+    if (i < words.length - 1) el.appendChild(document.createTextNode(' '));
+  });
+  return words.length;
+}
+function playWords(el, base, step) {
+  [...el.children].forEach((s, i) => { s.style.animationDelay = (base + i * step) + 's'; });
+  el.classList.add('play');
+}
+
+/* ---------- Scene 1: Opening ---------- */
+const openCount = splitWords($('openText'));
+playWords($('openText'), 0.8, 0.17);
+setTimeout(() => $('btnOpen').classList.add('show'), (0.8 + openCount * 0.17 + 1.4) * 1000);
+$('btnOpen').addEventListener('click', e => { e.currentTarget.disabled = true; goTo(2); });
+
+/* ---------- Scene 2: Pesan utama ---------- */
+const paraEls = CONFIG.paragraphs.map(txt => {
+  const p = document.createElement('p');
+  p.className = 'para fade';
+  p.textContent = txt;
+  $('paras').appendChild(p);
+  return p;
+});
+
+// Menggulung layar pelan-pelan jika paragraf baru muncul di bawah layar
+function keepInView(el) {
+  const r = el.getBoundingClientRect();
+  if (r.bottom > innerHeight - 90) {
+    $('s2').scrollBy({ top: r.bottom - innerHeight + 150, behavior: 'smooth' });
+  }
+}
+
+function playMessage() {
+  setTimeout(() => { $('title').classList.add('show'); }, 1000);
+  setTimeout(() => { $('divider').classList.add('show'); }, 1700);
+  let t = 2800; // paragraf pertama muncul setelah judul
+  paraEls.forEach(el => {
+    setTimeout(() => { el.classList.add('show'); keepInView(el); }, t);
+    t += CONFIG.paragraphGapBase + el.textContent.length * CONFIG.paragraphGapPerChar;
+  });
+  setTimeout(() => { $('btnMore').classList.add('show'); keepInView($('btnMore')); }, t);
+}
+$('btnMore').addEventListener('click', e => { e.currentTarget.disabled = true; goTo(3); });
+
+/* ---------- Scene 3: Bintang & partikel ---------- */
+const smileCount = splitWords($('smileText'));
+function playSmile() {
+  playWords($('smileText'), 1.2, 0.32);
+  const end = (1.2 + smileCount * 0.32 + 1.2) * 1000;
+  setTimeout(() => $('tinyHint').classList.add('show'), end);
+  setTimeout(() => $('btnContinue').classList.add('show'), end + 900);
+}
+$('btnContinue').addEventListener('click', e => { e.currentTarget.disabled = true; goTo(4); });
+
+$('btnReplay').addEventListener('click', () => location.reload());
+
+/* =========================================================
+   BACKGROUND CANVAS: partikel bercahaya + bintang
+   (sprite glow dibuat sekali, lalu hanya di-drawImage → ringan)
+   ========================================================= */
+const bgc = $('bgCanvas');
+const bg = bgc.getContext('2d');
+let W = 0, H = 0;
+
+function makeGlow(rgb, size) {
+  size = size || 64;
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  gr.addColorStop(0, 'rgba(' + rgb + ',1)');
+  gr.addColorStop(0.35, 'rgba(' + rgb + ',.45)');
+  gr.addColorStop(1, 'rgba(' + rgb + ',0)');
+  g.fillStyle = gr;
+  g.fillRect(0, 0, size, size);
+  return c;
+}
+const glowPink = makeGlow('255,140,175');
+const glowStar = makeGlow('255,244,230');
+const glowGold = makeGlow('255,214,170');
+
+const particles = [], stars = [], bursts = [];
+let pAlpha = 1, sAlpha = 0;
+
+function sizeBg() {
+  W = innerWidth; H = innerHeight;
+  bgc.width = W * DPR; bgc.height = H * DPR;
+  bg.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+function seedBg() {
+  particles.length = 0; stars.length = 0;
+  const np = Math.round(Math.min(34, W / 14));
+  for (let i = 0; i < np; i++) {
+    particles.push({ bx: rand(0, W), y: rand(0, H), s: rand(10, 38), vy: rand(14, 36), sw: rand(8, 28), ph: rand(0, 6.28), a: rand(0.25, 0.6) });
+  }
+  const ns = Math.round(Math.min(90, (W * H) / 9000));
+  for (let i = 0; i < ns; i++) {
+    stars.push({ x: rand(0, W), y: rand(0, H), s: rand(4, 11), ph: rand(0, 6.28), tw: rand(0.8, 2.4), a: rand(0.5, 1) });
+  }
+}
+
+// Efek kilauan saat layar disentuh (hanya di scene 3)
+function burst(x, y) {
+  for (let i = 0; i < 14; i++) {
+    const ang = rand(0, 6.28), sp = rand(40, 150);
+    bursts.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 30, life: 0, max: rand(0.7, 1.4), s: rand(10, 24), img: Math.random() < 0.5 ? glowGold : glowPink });
+  }
+}
+window.addEventListener('pointerdown', e => {
+  if (stage !== 3 || e.target.closest('button')) return;
+  burst(e.clientX, e.clientY);
+});
+
+function drawBg(now, dt) {
+  // transisi halus intensitas partikel & bintang per tahap
+  const tP = { 1: 1, 2: 1, 3: 0.85, 4: 0.45 }[stage];
+  const tS = { 1: 0, 2: 0, 3: 1, 4: 0.65 }[stage];
+  pAlpha += (tP - pAlpha) * Math.min(1, dt * 1.2);
+  sAlpha += (tS - sAlpha) * Math.min(1, dt * 1.2);
+
+  bg.clearRect(0, 0, W, H);
+  const t = now / 1000;
+
+  if (sAlpha > 0.01) {
+    for (const s of stars) {
+      const tw = 0.5 + 0.5 * Math.sin(t * s.tw + s.ph);
+      const sz = s.s * (0.8 + 0.4 * tw);
+      bg.globalAlpha = s.a * (0.3 + 0.7 * tw) * sAlpha;
+      bg.drawImage(glowStar, s.x - sz, s.y - sz, sz * 2, sz * 2);
+    }
+  }
+  for (const p of particles) {
+    p.y -= p.vy * dt;
+    if (p.y < -p.s) { p.y = H + p.s; p.bx = rand(0, W); }
+    const x = p.bx + Math.sin(t * 0.6 + p.ph) * p.sw;
+    bg.globalAlpha = p.a * pAlpha;
+    bg.drawImage(glowPink, x - p.s / 2, p.y - p.s / 2, p.s, p.s);
+  }
+  for (let i = bursts.length - 1; i >= 0; i--) {
+    const b = bursts[i];
+    b.life += dt;
+    if (b.life >= b.max) { bursts.splice(i, 1); continue; }
+    b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 60 * dt;
+    bg.globalAlpha = 1 - b.life / b.max;
+    bg.drawImage(b.img, b.x - b.s / 2, b.y - b.s / 2, b.s, b.s);
+  }
+  bg.globalAlpha = 1;
+}
+
+/* =========================================================
+   FINAL: HATI DARI KARAKTER ♥
+   Cara kerja:
+   1. Rumus hati  (x²+y²-1)³ − x²y³ ≤ 0  dipakai untuk mengisi bentuk hati
+      dengan titik-titik grid (simetris kiri-kanan).
+   2. Setiap titik = satu karakter ♥ dengan koordinat tujuan (tx, ty).
+   3. Titik diurutkan dari atas ke bawah; urutan itu menentukan kapan
+      tiap ♥ mulai jatuh dari atas layar → bentuk terisi bertahap.
+   4. Setelah semua mendarat: glow + denyut (heartbeat) + hati kecil orbit.
+   ========================================================= */
+const hc = $('heartCanvas');
+const hg = hc.getContext('2d');
+
+// Sprite ♥ (dengan glow) dibuat sekali per warna
+function makeHeartSprite(color) {
+  const S = 96, c = document.createElement('canvas');
+  c.width = c.height = S;
+  const g = c.getContext('2d');
+  g.font = '64px Arial, "Segoe UI Symbol", sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = color; g.shadowBlur = 12;
+  g.fillStyle = color;
+  g.fillText('\u2665\uFE0E', S / 2, S / 2 + 3);
+  return c;
+}
+const heartSprites = CONFIG.heartColors.map(makeHeartSprite);
+
+let hearts = [], orbits = [];
+let HW = 0, HH = 0, cx = 0, cy = 0, R = 0, fs = 0;
+let t0 = 0, running = false, finished = false, doneAt = 0, maxEnd = 0;
+
+function layoutHeart() {
+  HW = innerWidth; HH = innerHeight;
+  hc.width = HW * DPR; hc.height = HH * DPR;
+  hg.setTransform(DPR, 0, 0, DPR, 0, 0);
+  R = Math.min(HW * 0.34, HH * 0.27); // "jari-jari" hati
+  cx = HW / 2;
+  cy = HH * 0.40;                      // posisi vertikal pusat hati
+}
+
+// Titik-titik di dalam bentuk hati (grid selang-seling agar rapat & simetris)
+function genHeartGrid(step) {
+  const out = [], rowH = step * 0.866;
+  const jMin = -Math.ceil(1.15 / rowH), jMax = Math.ceil(1.4 / rowH);
+  const iMax = Math.ceil(1.4 / step);
+  for (let j = jMin; j <= jMax; j++) {
+    const v = j * rowH;
+    const off = (j & 1) ? step / 2 : 0;
+    for (let i = -iMax; i <= iMax; i++) {
+      const u = i * step + off;
+      const a = u * u + v * v - 1;
+      if (a * a * a - u * u * v * v * v <= 0) out.push({ u, v });
+    }
+  }
+  return out;
+}
+
+function buildHearts(forceLanded) {
+  layoutHeart();
+
+  // Jumlah hati disesuaikan ukuran layar (menjaga performa)
+  const maxN = HW < 700 ? CONFIG.maxHeartsMobile : CONFIG.maxHeartsDesktop;
+  let spacing = Math.max(13, R / 8), pts;
+  for (let k = 0; k < 8; k++) {
+    pts = genHeartGrid(spacing / R);
+    if (pts.length <= maxN) break;
+    spacing *= Math.sqrt(pts.length / maxN) * 1.03;
+  }
+  fs = spacing * 1.3; // ukuran glyph ♥
+
+  // Koordinat tujuan tiap ♥, lalu urutkan dari atas ke bawah
+  const targets = pts.map(p => ({
+    tx: cx + p.u * R,
+    ty: cy - (p.v - 0.12) * R,
+    v: p.v
+  })).sort((a, b) => a.ty - b.ty || a.tx - b.tx);
+
+  const N = targets.length;
+  maxEnd = 0;
+  hearts = targets.map((p, i) => {
+    const delay = forceLanded ? -1e6 : (i / N) * CONFIG.heartBuildMs + Math.random() * 140;
+    const dur = forceLanded ? 1 : CONFIG.flightMin + Math.random() * CONFIG.flightVar;
+    maxEnd = Math.max(maxEnd, delay + dur);
+    // warna: pink muda di atas → merah di bawah (+ sedikit acak)
+    const tone = clamp(Math.floor(((1.25 - p.v) / 2.25) * 4.2 + Math.random() - 0.3), 0, 4);
+    return {
+      tx: p.tx, ty: p.ty,
+      sx: clamp(p.tx + rand(-0.45, 0.45) * HW, 10, HW - 10), // titik awal acak di atas layar
+      sy: -rand(20, 90),
+      delay, dur, tone,
+      ph: rand(0, 6.28), amp: rand(18, 55), rot: rand(-1.2, 1.2),
+      size: fs * rand(0.92, 1.08), tw: rand(0, 6.28)
+    };
+  });
+
+  // Hati kecil yang terbang mengitari hati utama
+  orbits = Array.from({ length: CONFIG.orbitHearts }, () => ({
+    a: rand(0, 6.28), rad: rand(1.28, 1.5),
+    sp: rand(0.12, 0.3) * (Math.random() < 0.5 ? -1 : 1),
+    size: rand(9, 19) * (HW < 600 ? 0.85 : 1),
+    tone: Math.floor(rand(0, 5)), ph: rand(0, 6.28)
+  }));
+}
+
+// Pola denyut "lub-dub"
+function beat(ms) {
+  const ph = (ms % 1300) / 1300;
+  const g = (c, w) => Math.exp(-Math.pow((ph - c) / w, 2));
+  return g(0.12, 0.06) + 0.65 * g(0.3, 0.07);
+}
+
+function onFinished() {
+  setTimeout(() => $('closeMain').classList.add('show'), 700);
+  setTimeout(() => $('closeSmall').classList.add('show'), 3400);
+  setTimeout(() => $('btnReplay').classList.add('show'), 7000);
+}
+
+function drawHearts(now, dt) {
+  if (!running) return;
+  const t = now - t0;
+  hg.clearRect(0, 0, HW, HH);
+
+  if (!finished && t > maxEnd) { finished = true; doneAt = now; onFinished(); }
+  const since = finished ? now - doneAt : 0;
+  const ramp = finished ? Math.min(1, since / 1200) : 0;
+  const b = finished ? beat(since) : 0;
+  const sc = 1 + 0.055 * b * ramp;            // skala denyut
+
+  // Glow merah muda di belakang hati (menguat seiring hati terbentuk)
+  const frac = Math.min(1, t / maxEnd);
+  const ga = 0.02 + 0.2 * frac + (finished ? (0.12 + 0.28 * b) * ramp : 0);
+  const gr = hg.createRadialGradient(cx, cy, 0, cx, cy, R * 2);
+  gr.addColorStop(0, 'rgba(255,70,120,' + ga + ')');
+  gr.addColorStop(0.5, 'rgba(255,70,120,' + (ga * 0.35) + ')');
+  gr.addColorStop(1, 'rgba(255,70,120,0)');
+  hg.fillStyle = gr;
+  hg.fillRect(0, 0, HW, HH);
+
+  // Hati-hati utama
+  for (let i = 0; i < hearts.length; i++) {
+    const h = hearts[i];
+    let p = (t - h.delay) / h.dur;
+    if (p <= 0) continue;
+    if (p > 1) p = 1;
+    const e = 1 - Math.pow(1 - p, 3);                       // easing mendarat halus
+    let x = h.sx + (h.tx - h.sx) * e + Math.sin(h.ph + t * 0.0016) * h.amp * (1 - e); // melayang ke kiri-kanan
+    let y = h.sy + (h.ty - h.sy) * e;
+    let size = h.size * (0.55 + 0.45 * e);
+    let alpha = Math.min(1, p * 5);
+
+    if (p === 1 && finished) {                              // denyut + berkilau halus
+      x = cx + (x - cx) * sc;
+      y = cy + (y - cy) * sc;
+      size *= sc;
+      alpha = 0.9 + 0.1 * Math.sin(now * 0.003 + h.tw);
+    }
+    const rot = (1 - e) * h.rot;
+    const cs = Math.cos(rot) * DPR, sn = Math.sin(rot) * DPR;
+    const d = size * 1.5; // sprite 96px untuk glyph 64px
+    hg.setTransform(cs, sn, -sn, cs, x * DPR, y * DPR);
+    hg.globalAlpha = alpha;
+    hg.drawImage(heartSprites[h.tone], -d / 2, -d / 2, d, d);
+  }
+
+  // Hati kecil yang tetap terbang di sekitar bentuk hati
+  if (ramp > 0) {
+    for (const o of orbits) {
+      o.a += o.sp * dt;
+      const rr = o.rad * R * (1 + 0.06 * Math.sin(now * 0.0011 + o.ph));
+      const x = clamp(cx + Math.cos(o.a) * rr, 14, HW - 14);
+      const y = clamp(cy - 0.05 * R + Math.sin(o.a) * rr * 0.9 + Math.sin(now * 0.0017 + o.ph) * 10, 14, HH - 14);
+      const rot = Math.sin(now * 0.001 + o.ph) * 0.4;
+      const cs = Math.cos(rot) * DPR, sn = Math.sin(rot) * DPR;
+      const d = o.size * 1.5;
+      hg.setTransform(cs, sn, -sn, cs, x * DPR, y * DPR);
+      hg.globalAlpha = ramp * (0.55 + 0.35 * Math.sin(now * 0.002 + o.ph));
+      hg.drawImage(heartSprites[o.tone], -d / 2, -d / 2, d, d);
+    }
+  }
+  hg.setTransform(DPR, 0, 0, DPR, 0, 0);
+  hg.globalAlpha = 1;
+}
+
+function playFinale() {
+  // tunggu layar menggelap dulu, baru hati mulai berjatuhan
+  setTimeout(() => {
+    buildHearts(false);
+    t0 = performance.now();
+    finished = false;
+    running = true;
+  }, 1600);
+}
+
+/* =========================================================
+   LOOP ANIMASI UTAMA (requestAnimationFrame)
+   ========================================================= */
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(50, now - last) / 1000;
+  last = now;
+  drawBg(now, dt);
+  if (stage === 4) drawHearts(now, dt);
+  requestAnimationFrame(loop);
+}
+
+/* =========================================================
+   INIT & RESIZE
+   ========================================================= */
+sizeBg();
+seedBg();
+requestAnimationFrame(loop);
+
+let rsT, lastW = innerWidth;
+window.addEventListener('resize', () => {
+  clearTimeout(rsT);
+  rsT = setTimeout(() => {
+    sizeBg();
+    if (Math.abs(innerWidth - lastW) > 100) { seedBg(); lastW = innerWidth; }
+    if (running) buildHearts(finished); // jika sudah selesai, hati langsung di posisi akhir
+  }, 150);
+});
+})();
+</script>
+</body>
+</html>
